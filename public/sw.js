@@ -1,13 +1,17 @@
 const CACHE_VERSION = "accessloom-shell-v1";
+// Resolve app-shell paths against the service worker's scope so the app works
+// both at a domain root and under a subpath such as GitHub Pages' /<repo>/.
+const SCOPE = self.registration.scope;
+const INDEX_URL = new URL("index.html", SCOPE).href;
 const APP_SHELL = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/favicon.svg",
-  "/pwa-192.svg",
-  "/pwa-512.svg",
-  "/mask-icon.svg"
-];
+  "",
+  "index.html",
+  "manifest.webmanifest",
+  "favicon.svg",
+  "pwa-192.svg",
+  "pwa-512.svg",
+  "mask-icon.svg"
+].map((path) => new URL(path, SCOPE).href);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL)));
@@ -39,10 +43,10 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          void caches.open(CACHE_VERSION).then((cache) => cache.put("/index.html", copy));
+          void caches.open(CACHE_VERSION).then((cache) => cache.put(INDEX_URL, copy));
           return response;
         })
-        .catch(() => caches.match("/index.html"))
+        .catch(() => caches.match(INDEX_URL))
     );
     return;
   }

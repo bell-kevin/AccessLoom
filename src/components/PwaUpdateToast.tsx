@@ -20,7 +20,7 @@ export function PwaUpdateToast() {
         });
       });
     };
-    void navigator.serviceWorker.register("/sw.js").then(listen);
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then(listen);
     const controllerChange = () => {
       if (refreshing.current) return;
       refreshing.current = true;
